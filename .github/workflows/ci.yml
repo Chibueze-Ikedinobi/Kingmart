@@ -1,0 +1,20 @@
+name: KingMart CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: docker compose up --build --wait --wait-timeout 90 shop
+      - run: |
+          curl -fsS http://localhost:8080/health
+          curl -fsS -d Pen http://localhost:8080/orders
+          curl -fsS http://localhost:8080/orders | grep -q Pen
+      - if: always()
+        run: docker compose logs shop && docker compose down
