@@ -1,0 +1,23 @@
+services:
+  shop:
+    build: .
+    image: kingmart:${RELEASE:-v1}
+    environment:
+      VERSION: ${RELEASE:-v1}
+      FAIL_HEALTH: ${FAIL_HEALTH:-0}
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [orders:/app/data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 4
+  prometheus:
+    profiles: [monitor]
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./ops/rules.yml:/etc/prometheus/rules.yml:ro
+volumes:
+  orders:

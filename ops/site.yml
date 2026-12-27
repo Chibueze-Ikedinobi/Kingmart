@@ -1,0 +1,17 @@
+- name: Prepare local operations folder
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create a private lab folder
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../data/operations"
+        state: directory
+        mode: '0700'
+    - name: Install health check
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/../data/operations/check"
+        mode: '0700'
+        content: |
+          #!/bin/sh
+          curl -fsS http://127.0.0.1:8080/health
