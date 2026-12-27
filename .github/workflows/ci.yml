@@ -12,9 +12,13 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest -v
       - run: docker compose up --build --wait --wait-timeout 90 shop
-      - run: |
+      - name: Smoke-test JSON and legacy orders
+        run: |
           curl -fsS http://localhost:8080/health
+          curl -fsS -H 'Content-Type: application/json' -d '{"item":"Notebook"}' http://localhost:8080/orders
           curl -fsS -d Pen http://localhost:8080/orders
-          curl -fsS http://localhost:8080/orders | grep -q Pen
+          curl -fsS http://localhost:8080/orders | python -c 'import json,sys; items = {row[1] for row in json.load(sys.stdin)}; assert {"Notebook", "Pen"} <= items'
       - if: always()
-        run: docker compose logs shop && docker compose down
+        run: docker compose logs shop
+      - if: always()
+        run: docker compose down
