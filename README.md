@@ -1,183 +1,438 @@
-# KingMart | Python API & DevOps Portfolio
+# KingMart | DevOps, Infrastructure Automation & Site Reliability Engineering
 
-KingMart is a personal DevOps simulation for a fictional retail store. It combines a lightweight Python HTTP API, SQLite persistence and operational endpoints with a scaffold for repeatable container builds, continuous integration, monitoring and infrastructure automation.
+KingMart is an end-to-end DevOps engineering project built
+around a fictional retail application.
 
-**Current milestone: API development and testing.** The application and recovery utility have been validated locally. Deployment configurations are included for future hands-on exercises; their execution is not claimed.
+The project demonstrates the application delivery lifecycle,
+from Python API development and automated testing to
+containerisation, continuous integration, Kubernetes
+orchestration, infrastructure provisioning, configuration
+management, observability and operational recovery.
 
-## Application capabilities
+The implementation uses modular repositories to separate
+engineering responsibilities while maintaining a shared
+application architecture.
 
-- Retrieve a product catalogue and create or list synthetic orders.
-- Accept JSON order requests while retaining compatibility with the original plain-text requests.
-- Persist orders in SQLite using parameterised queries.
-- Return consistent JSON errors for invalid input, unsupported media and unavailable database operations.
-- Expose service health, release version and Prometheus-compatible request/error counters.
-- Support catalogue-only mode and simulated health failures for operational drills.
+## Technology Stack
 
-## Architecture
+| Domain | Technologies |
+|---|---|
+| Application Development | Python, REST API, JSON |
+| Database | SQLite, SQL |
+| Operating System | Linux, Ubuntu, WSL2 |
+| Containerisation | Docker, Docker Compose |
+| Continuous Integration | GitHub Actions |
+| Container Orchestration | Kubernetes, kind, kubectl |
+| Infrastructure as Code | Terraform |
+| Configuration Management | Ansible |
+| Observability | Prometheus |
+| Automation | Python, Bash |
+| Version Control | Git, GitHub |
+
+## Project Objectives
+
+- Develop a functional retail API with persistent storage.
+- Implement automated application and integration testing.
+- Build repeatable container-based application environments.
+- Automate integration and validation through CI pipelines.
+- Deploy and manage applications using Kubernetes.
+- Implement rolling updates and deployment rollback.
+- Provision infrastructure using declarative configuration.
+- Automate operational configuration using Ansible.
+- Monitor application availability and service metrics.
+- Simulate incidents and validate operational recovery.
+- Verify database backup integrity and data persistence.
+
+## System Architecture
 
 ```mermaid
-flowchart LR
-    Client["Browser / cURL"] --> API["Python threaded HTTP API"]
-    API --> DB[("SQLite orders")]
-    API --> Health["Health & metrics"]
-    Tests["Python integration tests"] --> API
-    subgraph Prepared["Prepared deployment configurations — not runtime-verified"]
-      CI["GitHub Actions"] --> Container["Docker image / Compose"]
-      Monitor["Prometheus"] -. scrapes .-> Container
-      IaC["OpenTofu / Ansible"] --> Preview["Local preview / operations"]
-      K8s["Kubernetes"] --> Catalog["Catalogue-only replicas"]
-    end
+flowchart TD
+    DEV[Source Code and GitHub] --> CI[GitHub Actions]
+    CI --> TEST[Automated API and Integration Tests]
+    TEST --> BUILD[Docker Image Build and Smoke Tests]
+    BUILD --> ART[Validation Artifacts]
+
+    API[KingMart Python API] --> DB[(SQLite Database)]
+    API --> MET[Health and Metrics Endpoints]
+    API --> IMG[Local Docker Image]
+
+    IMG --> COMPOSE[Docker Compose Environment]
+    IMG --> K8S[Kubernetes Lab]
+    IMG --> TF[Terraform Managed Docker Environment]
+
+    K8S --> SVC[Kubernetes Service]
+    TF --> NET[Docker Network and Preview Container]
+    ANS[Ansible] --> OPS[Local Operational Configuration]
+
+    COMPOSE --> PROM[Prometheus]
+    PROM --> ALERT[Availability Alert Rules]
+    DB --> BACKUP[Database Backup and Recovery]
 ```
 
-The Python server and SQLite database form the locally tested application. Kubernetes is designed for the stateless catalogue only; separate SQLite databases in multiple replicas would not provide a shared order history.
+The Kubernetes, Terraform and Docker Compose environments
+represent complementary local implementations of the shared
+application. They are not a single production deployment.
 
-## API reference
+## Engineering Repositories
+
+| Project | Engineering Responsibility |
+|---|---|
+| [KingMart-API](https://github.com/Chibueze-Ikedinobi/KingMart-API) | Application development, REST API, SQLite and automated testing |
+| [KingMart-Containers](https://github.com/Chibueze-Ikedinobi/KingMart-Containers) | Docker image development, container lifecycle and persistent storage |
+| [KingMart-CICD](https://github.com/Chibueze-Ikedinobi/KingMart-CICD) | Automated integration pipelines and validation artifacts |
+| [KingMart-Kubernetes](https://github.com/Chibueze-Ikedinobi/KingMart-Kubernetes) | Container orchestration, service exposure and deployment lifecycle |
+| [KingMart-Infrastructure](https://github.com/Chibueze-Ikedinobi/KingMart-Infrastructure) | Terraform provisioning and Ansible configuration automation |
+| [KingMart-Observability](https://github.com/Chibueze-Ikedinobi/KingMart-Observability) | Monitoring, alerting, incident response and database recovery |
+
+## 1. Application Development and API Testing
+
+The KingMart application provides a lightweight Python
+HTTP API for managing a synthetic retail catalogue and orders.
+
+### Application capabilities
+
+- Product catalogue retrieval.
+- Order creation and retrieval.
+- JSON request and response handling.
+- SQLite database persistence.
+- Parameterised database queries.
+- Input validation and structured error responses.
+- Application health and version endpoints.
+- Prometheus-compatible application metrics.
+- Catalogue-only operating mode.
+
+### API endpoints
 
 | Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/` | HTML product page |
-| GET | `/health` | Health and release version |
-| GET | `/products` | Product names and prices in US cents |
-| GET | `/orders` | Existing orders as ID/product pairs |
-| POST | `/orders` | Create an order and return its ID |
-| GET | `/metrics` | Prometheus-compatible counters |
+|---|---|---|
+| GET | /health | Application health and release version |
+| GET | /products | Retrieve product catalogue |
+| GET | /orders | Retrieve stored orders |
+| POST | /orders | Create a synthetic order |
+| GET | /metrics | Expose application metrics |
 
-HEAD is also supported for GET routes. Order routes are disabled in catalogue-only mode.
+### Validation
 
-| Product | Price (cents) | USD |
-| --- | ---: | ---: |
-| Notebook | 499 | $4.99 |
-| Backpack | 2999 | $29.99 |
-| Pen | 125 | $1.25 |
+The automated API integration suite was executed in Ubuntu WSL.
 
-### Example requests and responses
+- 26 automated integration tests passed.
+- HTTP endpoint behaviour was validated.
+- Input validation and error handling were tested.
+- SQLite persistence was verified.
+- Catalogue-only operation was validated.
 
-The API defaults to `http://127.0.0.1:8080`. It uses Python's standard library and does not require pip packages. With Python 3.12:
+Repository: [KingMart-API](https://github.com/Chibueze-Ikedinobi/KingMart-API)
 
-```bash
-python3 app.py
-```
+## 2. Docker and Containerisation
 
-In another terminal:
+The application was packaged as a Docker image to provide
+a repeatable execution environment across the different
+engineering repositories.
 
-```bash
-curl -i http://127.0.0.1:8080/health
-curl -i http://127.0.0.1:8080/products
-curl -i -H 'Content-Type: application/json' -d '{"item":"Pen"}' http://127.0.0.1:8080/orders
-curl -i http://127.0.0.1:8080/orders
-curl -i -H 'Content-Type: application/json' -d '{"item":"Banana"}' http://127.0.0.1:8080/orders
-```
+### Implementation
 
-A successful order returns HTTP 201 and a body such as `{"id": 1}`. The actual ID depends on the database. An unknown product returns HTTP 400 with `{"error": "unknown product"}`.
+- Application container image development.
+- Docker Compose service configuration.
+- Container health checks.
+- Persistent Docker volume configuration.
+- Local network and port configuration.
+- Application smoke testing.
+- Container restart and persistence verification.
 
-The original command remains supported for compatibility:
+### Validation
 
-```bash
-curl -i -d Pen http://127.0.0.1:8080/orders
-```
+- Docker image build completed successfully.
+- Application containers started successfully.
+- Application endpoints responded correctly.
+- Synthetic orders remained available after container restart.
+- Container smoke checks passed.
 
-The preferred format is JSON. The legacy form content type accepts a bare product name, not a conventional form field such as `item=Pen`. Bodies must be UTF-8 and at most 1,024 bytes.
+Repository: [KingMart-Containers](https://github.com/Chibueze-Ikedinobi/KingMart-Containers)
 
-| HTTP status | Meaning in KingMart |
-| --- | --- |
-| 200 | Successful read |
-| 201 | Order created |
-| 400 | Malformed request or unknown product |
-| 404 | Unknown route or disabled order route |
-| 405 | Unsupported common method on a known route |
-| 408 | Request body read timed out |
-| 413 | Body exceeds the limit |
-| 415 | Unsupported content type |
-| 503 | Simulated health failure or database unavailable |
+## 3. Continuous Integration and Delivery
 
-## Testing and verification
+[![KingMart Integration CI](https://github.com/Chibueze-Ikedinobi/KingMart-CICD/actions/workflows/ci.yml/badge.svg)](https://github.com/Chibueze-Ikedinobi/KingMart-CICD/actions/workflows/ci.yml)
 
-```bash
-python3 -m unittest -v
-```
+GitHub Actions provides automated cross-repository
+integration and application validation.
 
-The current revision passed **30 automated tests (26 API integration tests and 4 recovery tests)** on Python 3.12.16. Tests use loopback HTTP connections and temporary databases.
+### Pipeline stages
 
-| Area | Verification |
-| --- | --- |
-| API integration | JSON and legacy orders, catalogue, response codes, validation, metrics, health and catalogue-only mode |
-| Reliability | Simulated database failure, malformed request framing, concurrent orders and restart persistence |
-| Backup utility | Restore verification and refusal to overwrite or use invalid input |
-| Live local API | cURL smoke test; order data survived a full Python process restart |
-| Deployment | YAML syntax parsed only; Docker, GitHub Actions, Prometheus, OpenTofu, Ansible and Kubernetes not executed in this review |
+1. Source code checkout.
+2. Companion repository checkout.
+3. Python test execution.
+4. Docker image build.
+5. Application container startup.
+6. Integration and smoke testing.
+7. Persistent storage verification.
+8. Validation artifact publication.
+9. Temporary resource cleanup.
 
-See [verification evidence](docs/verification.md) for precise results and limits. The suite can be rerun independently on WSL.
+### Execution results
 
-## Configuration
+| Execution | Integration Job Duration | Result |
+|---|---|---|
+| Initial pipeline | 41 seconds | Passed |
+| Node.js compatibility update | 44 seconds | Passed |
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| HOST | 127.0.0.1 | Local bind address (Docker sets 0.0.0.0 internally) |
-| DB_PATH | data/orders.db | SQLite file |
-| VERSION | v1 | Release label |
-| CATALOG_ONLY | unset | Set to 1 to disable order operations |
-| FAIL_HEALTH | unset | Set to 1 to return HTTP 503 from health |
+During pipeline execution, an artifact action dependency
+generated a Node.js 20 deprecation warning.
 
-Metrics count handled requests and HTTP 5xx responses. The health endpoint signals the configured application state; it is not a comprehensive database readiness check.
+The artifact action was upgraded for Node.js 24 compatibility
+and the integration pipeline was successfully re-executed.
 
-## DevOps scope and project status
+### Pipeline evidence
 
-| Component | Status |
-| --- | --- |
-| Python API, SQLite and automated tests | Locally verified |
-| GitHub Actions pipeline | Configuration included; run not verified |
-| Docker and Compose | Configuration included; runtime not verified |
-| Prometheus | Scrape and availability alert configuration included; not deployed |
-| OpenTofu and Ansible | Local provisioning/configuration examples; not executed |
-| Kubernetes | Two catalogue-only replicas and readiness configuration; not deployed |
-| Release rollback and incident drill | Planned; no measured recovery time claimed |
+- [Initial successful workflow](https://github.com/Chibueze-Ikedinobi/KingMart-CICD/actions/runs/52279343949)
+- [Successful workflow following dependency upgrade](https://github.com/Chibueze-Ikedinobi/KingMart-CICD/actions/runs/52285591191)
 
-The original scaffold covers these deployment stages in [the retained lab guide](docs/guide.md). A separate [incident template](docs/incident.md) is available for future exercises.
+Validation artifacts: kingmart-validation-logs.
 
-## Repository layout
+The current pipeline implements continuous integration and
+automated validation. Automated production delivery remains
+a future extension.
 
-```text
-kingmart/
-├── app.py
-├── test_app.py
-├── test_recover.py
-├── Dockerfile
-├── compose.yaml
-├── .github/workflows/ci.yml
-├── infra/main.tf
-├── k8s/shop.yaml
-├── ops/
-│   ├── prometheus.yml
-│   ├── rules.yml
-│   ├── recover.py
-│   └── site.yml
-├── docs/
-│   ├── guide.md
-│   ├── incident.md
-│   └── verification.md
-├── .dockerignore
-├── .gitignore
-└── README.md
-```
+Repository: [KingMart-CICD](https://github.com/Chibueze-Ikedinobi/KingMart-CICD)
 
-## Limitations and next steps
+## 4. Kubernetes Orchestration
 
-This is a local learning project, not a production storefront. It has no authentication, TLS termination, distributed database or rate limiting. The built-in Python server is not intended for public production deployment. Use synthetic data only and keep host-facing ports bound to loopback.
+The containerised application was deployed into a local
+Kubernetes cluster using kind.
 
-The next milestones are to validate container builds and CI runs, measure actual rollback and recovery times, exercise alerting, and verify infrastructure and Kubernetes behaviour. The Prometheus availability alert currently detects missing metrics scrapes, not every checkout or health failure.
+### Implementation
 
-## Author and attribution
+- Kubernetes namespace configuration.
+- Declarative Deployment and Service manifests.
+- Container health probes.
+- Replica configuration.
+- Application service exposure.
+- Deployment revision management.
+- Rolling updates and rollback.
 
-**Chibueze Ikedinobi** — [GitHub](https://github.com/Chibueze-Ikedinobi)
+### Deployment validation
 
-Personal portfolio project adapted from the supplied KingMart teaching scaffold. The revised API, tests and documentation were prepared with AI assistance; the verification report distinguishes observed results from future deployment work.
-## Companion DevOps repositories
+The Kubernetes deployment was successfully started and
+application health and catalogue endpoints were verified.
 
-KingMart is the flagship end-to-end project. The following focused repositories extend the same application with distinct engineering labs:
+A controlled release update changed the application
+version from v1 to v2.
 
-- [KingMart-API](https://github.com/Chibueze-Ikedinobi/KingMart-API) — API contracts, integration tests and smoke testing.
-- [KingMart-Containers](https://github.com/Chibueze-Ikedinobi/KingMart-Containers) — Docker builds, Compose and persistence validation.
-- [KingMart-CICD](https://github.com/Chibueze-Ikedinobi/KingMart-CICD) — cross-repository CI workflow and evidence artifacts.
-- [KingMart-Kubernetes](https://github.com/Chibueze-Ikedinobi/KingMart-Kubernetes) — stateless orchestration, probes, scaling and rollouts.
-- [KingMart-Infrastructure](https://github.com/Chibueze-Ikedinobi/KingMart-Infrastructure) — Terraform/OpenTofu and Ansible local infrastructure.
-- [KingMart-Observability](https://github.com/Chibueze-Ikedinobi/KingMart-Observability) — Prometheus, incident response and SQLite recovery.
+The rollout completed successfully and the application
+reported version v2.
+
+A deployment rollback was then executed and the application
+returned to version v1.
+
+This exercise validated the Kubernetes release lifecycle,
+deployment revision management and rollback procedures.
+
+Repository: [KingMart-Kubernetes](https://github.com/Chibueze-Ikedinobi/KingMart-Kubernetes)
+
+## 5. Infrastructure as Code and Configuration Management
+
+Terraform and Ansible were implemented to demonstrate
+declarative infrastructure provisioning and operational
+configuration automation.
+
+### Terraform implementation
+
+- Docker network provisioning.
+- Application preview container provisioning.
+- Infrastructure state management.
+- Execution plan generation.
+- Infrastructure application and lifecycle management.
+- Configuration drift verification.
+- Controlled infrastructure destruction.
+
+### Terraform validation
+
+| Operation | Result |
+|---|---|
+| Infrastructure plan | 2 resources to create |
+| Infrastructure provisioning | Successful |
+| Application availability | Verified |
+| Subsequent execution plan | No changes |
+| Controlled infrastructure destruction | Successful |
+
+### Ansible implementation
+
+Ansible automates local operational configuration and
+installation of the KingMart health-check command.
+
+| Execution | Tasks Successful | Changes | Failures |
+|---|---|---|---|
+| Initial execution | 2 | 2 | 0 |
+| Repeated execution | 2 | 0 | 0 |
+
+The second execution demonstrated configuration idempotency.
+
+Repository: [KingMart-Infrastructure](https://github.com/Chibueze-Ikedinobi/KingMart-Infrastructure)
+
+## 6. Observability and Operational Reliability
+
+Prometheus was configured to monitor application
+availability and collect application request and error
+metrics.
+
+### Monitoring capabilities
+
+- Application scrape health monitoring.
+- HTTP request counters.
+- Application error counters.
+- Service availability alert rules.
+- Controlled outage detection.
+- Recovery verification.
+- Database backup and restore validation.
+
+### Controlled incident management exercise
+
+The application container was intentionally stopped
+to simulate a service availability incident.
+
+Prometheus detected the unavailable application and
+the ShopUnreachable alert entered the firing state.
+
+Following application restart, monitoring confirmed
+service availability and the alert cleared.
+
+| Incident Stage | Observed Result |
+|---|---|
+| Normal operation | up=1 |
+| Simulated outage | up=0 |
+| Alert activation | ShopUnreachable firing |
+| Service restoration | up=1 |
+| Alert clearance | No firing availability alert |
+
+The complete incident exercise window was 3 minutes
+and 49 seconds, including manual execution and verification.
+This is not an exact measurement of application downtime.
+
+### Database backup and recovery
+
+A synthetic order was persisted in the application database.
+
+The SQLite database was copied from persistent container
+storage and restored into a separate database file.
+
+The recovery utility successfully verified one restored
+order.
+
+Following application restart, the original order remained
+available through the API.
+
+This validated backup restoration and persistent storage
+without replacing the live application database.
+
+### Operations testing
+
+All eight automated monitoring and recovery utility tests
+passed.
+
+Repository: [KingMart-Observability](https://github.com/Chibueze-Ikedinobi/KingMart-Observability)
+
+## Practical Engineering Validation
+
+Core runtime validation was performed in the local Ubuntu
+WSL2 environment and through GitHub Actions.
+
+| Engineering Area | Validation Result |
+|---|---|
+| Python API integration tests | 26/26 passed |
+| Docker image build | Passed |
+| Container smoke testing | Passed |
+| Persistent order storage | Passed |
+| GitHub Actions integration | Passed |
+| Kubernetes application deployment | Passed |
+| Kubernetes rolling update | Passed |
+| Kubernetes rollback | Passed |
+| Terraform provisioning | Passed |
+| Terraform no-change plan | Passed |
+| Terraform resource cleanup | Passed |
+| Ansible configuration automation | Passed |
+| Ansible idempotency | Passed |
+| Prometheus metrics collection | Passed |
+| Service outage detection | Passed |
+| Availability alert activation | Passed |
+| Application recovery | Passed |
+| Database backup restoration | Passed |
+| Operations utility tests | 8/8 passed |
+
+Runtime validation consolidated on 28 December 2026.
+
+Supporting implementation files and validation evidence
+are maintained within the specialist repositories.
+
+## Engineering Lessons and Technical Decisions
+
+### Separation of responsibilities
+
+Modular repositories separate application development,
+container engineering, CI automation, orchestration,
+infrastructure management and operational monitoring.
+
+### Repeatability
+
+Docker, Terraform and Ansible reduce dependence on
+manual environment configuration.
+
+### Release reliability
+
+Automated integration testing and Kubernetes rollout
+verification provide repeatable release validation.
+
+### Configuration consistency
+
+Infrastructure planning and Ansible idempotency checks
+help identify unexpected configuration changes.
+
+### Operational visibility
+
+Application metrics and availability alert rules provide
+visibility into service failures and recovery.
+
+### Data reliability
+
+Persistent container storage and database recovery
+verification demonstrate the importance of preserving
+application data across operational changes.
+
+## Local Application Environment
+
+| Service | Local Address |
+|---|---|
+| Docker application | http://127.0.0.1:8080 |
+| Kubernetes port forwarding | http://127.0.0.1:8081 |
+| Terraform preview environment | http://127.0.0.1:8082 |
+| Observability application | http://127.0.0.1:8083 |
+| Prometheus | http://127.0.0.1:9090 |
+
+These addresses apply when the corresponding local
+environment is running.
+
+## Project Scope and Future Enhancements
+
+KingMart is a local DevOps engineering portfolio project
+using synthetic retail data.
+
+Current enhancements planned for future implementation:
+
+- Azure cloud infrastructure provisioning.
+- Managed Kubernetes deployment using AKS.
+- Container registry publishing.
+- Environment-based delivery pipelines.
+- GitOps deployment using Argo CD.
+- Grafana dashboards and Alertmanager notifications.
+- Container vulnerability scanning.
+- Centralised logging.
+- Secrets management and authentication.
+- Load testing and service-level objectives.
+- Kubernetes scaling and self-healing validation.
+
+## Author
+
+**Chibueze John Bosco Ikedinobi**
+
+DevOps | Cloud Engineering | Infrastructure Automation |
+Application Reliability
+
+[GitHub Profile](https://github.com/Chibueze-Ikedinobi)
