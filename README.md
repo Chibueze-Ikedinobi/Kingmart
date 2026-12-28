@@ -436,3 +436,29 @@ DevOps | Cloud Engineering | Infrastructure Automation |
 Application Reliability
 
 [GitHub Profile](https://github.com/Chibueze-Ikedinobi)
+
+## Engineering Challenges, Troubleshooting and Lessons Learned
+
+During implementation and runtime validation, I encountered
+technical challenges involving environment configuration,
+CI workflow compatibility, Kubernetes deployment management,
+configuration automation and application observability.
+
+I also performed controlled failure exercises to examine
+service availability, alert activation, application recovery
+and database integrity.
+
+| Engineering Challenge | Technical Learning |
+|---|---|
+| Docker and WSL2 connectivity | Runtime and environment diagnostics |
+| GitHub Actions dependency warnings | Proactive dependency maintenance |
+| Kubernetes context management | Environment targeting |
+| Kubernetes rollback warnings | Declarative configuration consistency |
+| Terraform infrastructure lifecycle | State management and drift detection |
+| Ansible inventory warnings | Explicit execution targets and idempotency |
+| Prometheus service outage | Availability monitoring and missing telemetry |
+| Application counter resets | Metric lifecycle and persistence |
+| SQLite backup recovery | Backup integrity and operational recoverability |
+
+[Read the detailed engineering challenges and troubleshooting case studies](docs/engineering-challenges.md)
+
