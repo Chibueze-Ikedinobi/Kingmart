@@ -171,3 +171,13 @@ The next milestones are to validate container builds and CI runs, measure actual
 **Chibueze Ikedinobi** — [GitHub](https://github.com/Chibueze-Ikedinobi)
 
 Personal portfolio project adapted from the supplied KingMart teaching scaffold. The revised API, tests and documentation were prepared with AI assistance; the verification report distinguishes observed results from future deployment work.
+## Companion DevOps repositories
+
+KingMart is the flagship end-to-end project. The following focused repositories extend the same application with distinct engineering labs:
+
+- [KingMart-API](https://github.com/Chibueze-Ikedinobi/KingMart-API) — API contracts, integration tests and smoke testing.
+- [KingMart-Containers](https://github.com/Chibueze-Ikedinobi/KingMart-Containers) — Docker builds, Compose and persistence validation.
+- [KingMart-CICD](https://github.com/Chibueze-Ikedinobi/KingMart-CICD) — cross-repository CI workflow and evidence artifacts.
+- [KingMart-Kubernetes](https://github.com/Chibueze-Ikedinobi/KingMart-Kubernetes) — stateless orchestration, probes, scaling and rollouts.
+- [KingMart-Infrastructure](https://github.com/Chibueze-Ikedinobi/KingMart-Infrastructure) — Terraform/OpenTofu and Ansible local infrastructure.
+- [KingMart-Observability](https://github.com/Chibueze-Ikedinobi/KingMart-Observability) — Prometheus, incident response and SQLite recovery.
